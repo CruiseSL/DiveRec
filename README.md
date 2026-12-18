@@ -1,10 +1,14 @@
 <p align="center"><img src="Brand/DiveRec.svg" width="310" alt="DiveRec"></p>
 
-<p align="center"><strong>Record your Mac screen and your voice while you demo an AI assistant.</strong></p>
+<p align="center"><strong>We built DiveRec to reduce Skydive’s “Slow connection” warnings while recording the screen on a Mac.</strong></p>
 
 <p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg">Download 1.4.0 for Apple silicon</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">Earlier Skydive comparison</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">Releases</a></p>
 
-DiveRec saves one display, your pointer and a microphone to a local MP4. Turn on the camera for a separate angle you can crop or cut to later. Add system audio to get four files in one take. Both video streams use **CPU encoding** to keep the hardware video encoder available to other apps. We built DiveRec for ChatGPT Skydive demos. It works independently and requires no account.
+We wanted to record a ChatGPT Skydive demo. If we started recording in OpenScreen before connecting to Skydive, we kept seeing **“Slow connection”**. Sometimes Skydive couldn’t connect at all. As soon as we stopped recording, it worked again.
+
+So we built DiveRec to encode video on the **CPU**, leaving the Mac’s hardware video encoder free for other apps. In our [early comparison](docs/TESTS.md#skydive-comparison), we saw no warning during the 164-second CPU recording. We still don’t know what caused the warning.
+
+DiveRec records your screen, pointer and microphone to a local MP4. You can also save the camera and system audio separately for editing. It works independently of Skydive and requires no account.
 
 **New in 1.4.0** Preview your camera, record it separately and monitor thermal pressure. Camera and system audio are off at every launch. [See the 30-minute four-track test](docs/TESTS.md#30-minute-local-recording).
 
@@ -53,7 +57,7 @@ The window and menu bar report thermal pressure from macOS. This is a system sta
 
 ## Why CPU encoding?
 
-We saw a “Slow connection” warning while making a Skydive demo. In three separate 164-second observations on one Mac, the banner was visible for about **39.4 seconds with hardware recording**, **5.0 seconds without recording**, and **0 seconds with CPU recording**. These tests used earlier builds with camera and system audio off. Four-track capture alongside Skydive remains untested. CPU encoding can increase CPU load and power consumption. The results do not establish a cause or guarantee a fix.
+We tested three setups on the same Mac for about 164 seconds each. Skydive’s “Slow connection” warning was visible for about **39.4 seconds with hardware encoding in our earlier recorder**, **5.0 seconds without recording**, and **0 seconds with CPU recording**. These tests used earlier builds with camera and system audio off. Four-track capture alongside Skydive remains untested. CPU encoding can increase CPU load and power consumption. The results do not establish a cause or guarantee a fix.
 
 [See the method, results and limitations](docs/TESTS.md) · [Download the samples](docs/skydive-samples.csv)
 

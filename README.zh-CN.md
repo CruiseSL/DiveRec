@@ -1,14 +1,16 @@
 <p align="center"><img src="Brand/DiveRec.svg" width="310" alt="DiveRec"></p>
 
-<p align="center"><strong>在 Mac 上演示 AI 助手，把屏幕、你的讲解和助手的回答一起录下来。</strong></p>
+<p align="center"><strong>我们做 DiveRec，是为了解决录屏时 Skydive 频繁提示「弱网」的问题。</strong></p>
 
 <p align="center"><a href="README.md">English</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg">下载 1.4.0 · Apple 芯片版</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">早期 Skydive 对比</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">所有版本</a></p>
 
-DiveRec 默认把屏幕、鼠标指针和讲解录成一个本地 MP4。想在后期自由切换屏幕和人像，可以打开「独立录制摄像头画面」，再按需勾选系统声音。一次录制，分别保存两份视频和最多两份音频。
+最初，我们想在 Mac 上录一段 ChatGPT Skydive 的演示，却发现只要先用 OpenScreen 开始录屏，Skydive 就会反复提示「弱网」，有时甚至连不上。停掉录屏，连接就恢复正常了。
+
+于是我们写了 DiveRec，用 **CPU 编码** 来录屏，把 Mac 的硬件视频编码器留给其他应用。在[早期对照测试](docs/TESTS.md#中文)中，用 CPU 编码录了约 164 秒，期间没有出现「弱网」提示。我们还不能确定触发提示的具体原因。
+
+DiveRec 默认把屏幕、鼠标指针和麦克风声音录成一个本地 MP4。需要后期剪辑时，还可以把摄像头画面和系统声音单独保存。录普通教程也能用，无需账号。
 
 **1.4.0 新增摄像头预览、独立录制和热状态提醒。** 摄像头与系统声音每次启动都默认关闭。查看 [30 分钟四轨实测](docs/TESTS.md#30-分钟本机四轨录制)。
-
-最初做它是为了录制 ChatGPT Skydive 的演示。DiveRec 用 **CPU 编码**，把 Mac 的硬件视频编码器留给其他应用。录普通教程也能用，无需账号。
 
 <p align="center"><img src="docs/app-zh.png" width="560" alt="DiveRec 中文界面，已勾选系统声音和独立摄像头，画质为 1080p"></p>
 
@@ -54,7 +56,7 @@ DiveRec 默认把屏幕、鼠标指针和讲解录成一个本地 MP4。想在�
 
 ## 为什么用 CPU 编码
 
-录制 Skydive 演示时，我们遇到了「弱网」提示。在同一台 Mac 上，三次独立测试各取约 164 秒，旧版硬件编码时提示累计约 **39.4 秒**，单独使用 Skydive 时约 **5.0 秒**，旧版 CPU 编码时为 **0 秒**。
+我们在同一台 Mac 上分别测试了三种情况，每次观察约 164 秒。用我们早期的硬件编码版录屏时，Skydive 的「弱网」提示累计出现约 **39.4 秒**，单独使用 Skydive 时约 **5.0 秒**，用 CPU 编码版录屏时为 **0 秒**。
 
 每种条件只测了一次，时间和语音输入也有差别，无法据此确定原因。CPU 编码可能增加处理器负载和耗电。这些测试没有开启摄像头和独立系统声音。四轨录制与 Skydive 同时运行的表现尚未验证。
 
