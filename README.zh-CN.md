@@ -2,11 +2,11 @@
 
 <p align="center"><strong>在 Mac 上演示 AI 助手，把屏幕、你的讲解和助手的回答一起录下来。</strong></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-arm64.dmg">下载 1.3.0 · Apple 芯片版</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">15 秒实测对比</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">所有版本</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg">下载 1.4.0 · Apple 芯片版</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">早期 Skydive 对比</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">所有版本</a></p>
 
 DiveRec 默认把屏幕、鼠标指针和讲解录成一个本地 MP4。想在后期自由切换屏幕和人像，可以打开「独立录制摄像头画面」，再按需勾选系统声音。一次录制，分别保存两份视频和最多两份音频。
 
-**版本说明**　下图和摄像头功能对应本目录的 1.4.0 源码。上方的 1.3.0 安装包支持录屏、麦克风和系统声音，使用摄像头请[构建 1.4.0](#从源码构建)。
+**1.4.0 新增摄像头预览、独立录制和热状态提醒。** 摄像头与系统声音每次启动都默认关闭。查看 [30 分钟四轨实测](docs/TESTS.md#30-分钟本机四轨录制)。
 
 最初做它是为了录制 ChatGPT Skydive 的演示。DiveRec 用 **CPU 编码**，把 Mac 的硬件视频编码器留给其他应用。录普通教程也能用，无需账号。
 
@@ -16,7 +16,7 @@ DiveRec 默认把屏幕、鼠标指针和讲解录成一个本地 MP4。想在�
 
 适用于搭载 Apple 芯片、运行 **macOS 14 或更高版本** 的 Mac。安装包已包含 FFmpeg 和 x264，无需安装 Homebrew。
 
-1. 下载 [DMG](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-arm64.dmg)。可在终端运行 `shasum -a 256 ~/Downloads/DiveRec-1.3.0-arm64.dmg`，与 [SHA256SUMS](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/SHA256SUMS) 对照。
+1. 下载 [DMG](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg)。可在终端运行 `shasum -a 256 ~/Downloads/DiveRec-1.4.0-arm64.dmg`，与 [SHA256SUMS](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/SHA256SUMS) 对照。
 2. 打开 DMG，把 DiveRec 拖到「应用程序」，从安装后的位置打开。
 3. 这个版本使用**本地临时签名（ad hoc）**，没有 Developer ID 签名，也没有经过 Apple 公证。首次打开时 macOS 可能拦截，请先阅读 [Apple 的说明](https://support.apple.com/zh-cn/102445)，确认来源可信。也可以按下方说明自行编译。
 4. 首次试录时，在「系统设置 → 隐私与安全性」中允许 DiveRec 录制屏幕和使用麦克风。如果系统要求退出并重新打开，完成后再试录。旧版和新版可能各有一条权限记录。更新后若开关已打开却仍提示没有权限，见[重新授权说明](docs/BUILD.md#中文速查)。
@@ -64,7 +64,7 @@ DiveRec 默认把屏幕、鼠标指针和讲解录成一个本地 MP4。想在�
 
 ## 从源码构建
 
-需要 Apple 芯片 Mac、Xcode 或命令行工具和 macOS 14 以上 SDK。首次构建会下载固定版本的依赖并校验哈希，再编译仅支持本地输入输出的 FFmpeg。也可以下载含上游源码的 [1.3.0 完整源码包](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-source.tar.gz)，离线构建该版本。要编译摄像头功能，请在包含 `Sources/CameraCapture.swift` 的 1.4.0 源码根目录运行以下命令。
+需要 Apple 芯片 Mac、Xcode 或命令行工具和 macOS 14 以上 SDK。首次构建会下载固定版本的依赖并校验哈希，再编译仅支持本地输入输出的 FFmpeg。离线构建请下载 [1.4.0 完整源码包](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-source.tar.gz)，解压后保留隐藏目录 `.work/sources/`。在源码根目录运行以下命令。
 
 ```sh
 Scripts/build.sh

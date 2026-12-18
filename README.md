@@ -2,11 +2,11 @@
 
 <p align="center"><strong>Record your Mac screen and your voice while you demo an AI assistant.</strong></p>
 
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-arm64.dmg">Download 1.3.0 for Apple silicon</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">15-second comparison</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">Releases</a></p>
+<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg">Download 1.4.0 for Apple silicon</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">Earlier Skydive comparison</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">Releases</a></p>
 
 DiveRec saves one display, your pointer and a microphone to a local MP4. Turn on the camera for a separate angle you can crop or cut to later. Add system audio to get four files in one take. Both video streams use **CPU encoding** to keep the hardware video encoder available to other apps. We built DiveRec for ChatGPT Skydive demos. It works independently and requires no account.
 
-**Version note** The screenshot and camera workflow below describe the 1.4.0 source in this tree. The linked 1.3.0 download supports screen, microphone and system audio. [Build 1.4.0](#build-and-test) to use the camera.
+**New in 1.4.0** Preview your camera, record it separately and monitor thermal pressure. Camera and system audio are off at every launch. [See the 30-minute four-track test](docs/TESTS.md#30-minute-local-recording).
 
 <p align="center"><img src="docs/app-en.png" width="560" alt="DiveRec with independent 1080p camera recording and system audio selected"></p>
 
@@ -14,7 +14,7 @@ DiveRec saves one display, your pointer and a microphone to a local MP4. Turn on
 
 You need an Apple silicon Mac with **macOS 14 or later**. The DMG includes FFmpeg and x264. No Homebrew installation is required.
 
-1. Download the [DMG](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-arm64.dmg) and compare its SHA-256 with [SHA256SUMS](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/SHA256SUMS) using `shasum -a 256 ~/Downloads/DiveRec-1.3.0-arm64.dmg`.
+1. Download the [DMG](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg) and compare its SHA-256 with [SHA256SUMS](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/SHA256SUMS) using `shasum -a 256 ~/Downloads/DiveRec-1.4.0-arm64.dmg`.
 2. Open the disk image, drag DiveRec into Applications, then open the copied app.
 3. This build has an **ad hoc signature**. It has no Developer ID signature or Apple notarization. macOS may block the first launch. Review [Apple's guidance](https://support.apple.com/en-us/102445) before proceeding. You can also build from the source below.
 4. On your first test, allow screen recording and microphone access in **System Settings → Privacy & Security**. If macOS asks you to quit and reopen, do that before trying again. Older local versions may have separate permission entries. If permissions stop working after an update, see [how to reauthorize the installed copy](docs/BUILD.md#test-the-installed-copy).
@@ -61,7 +61,7 @@ We saw a “Slow connection” warning while making a Skydive demo. In three sep
 
 ## Build and test
 
-Use an Apple silicon Mac with Xcode or the Command Line Tools and a macOS 14+ SDK. The first build downloads and checks pinned source archives, then compiles a local-only FFmpeg helper. The [1.3.0 source bundle](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-source.tar.gz) includes those archives to build that version offline. For camera support, run the following from a 1.4.0 source tree containing `Sources/CameraCapture.swift`.
+Use an Apple silicon Mac with Xcode or the Command Line Tools and a macOS 14+ SDK. The first build downloads and checks pinned source archives, then compiles a local-only FFmpeg helper. For offline builds, extract the [1.4.0 source bundle](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-source.tar.gz) and keep the hidden `.work/sources/` folder. Run these commands from the project directory.
 
 ```sh
 Scripts/build.sh
@@ -71,7 +71,7 @@ open build/DiveRec.app
 
 Tests cover device changes, both camera resolutions, timestamp alignment, partial files on disconnect, thermal warnings, tones, silence, early stop and mixing. They do not capture your desktop, camera or microphone. A full FFmpeg and ffprobe on PATH enable additional decoding checks.
 
-See [packaging and release verification](docs/BUILD.md) for signing, notarization, source archives and regenerating the comparison. Output is 30 fps H.264 (libx264, veryfast, zerolatency, 14 Mbps screen target, 3 or 6 Mbps camera target) with 48 kHz AAC. Odd image dimensions are padded to even values. The built-in screen and microphone were tested on macOS 26.5.2. Reports on external hardware are welcome.
+See [packaging and release verification](docs/BUILD.md) for signing, notarization, source archives and regenerating the comparison. Output is 30 fps H.264 (libx264, veryfast, zerolatency, 14 Mbps screen target, 3 or 6 Mbps camera target) with 48 kHz AAC. Odd image dimensions are padded to even values. The built-in screen, microphone and camera were tested on macOS 26.5.2. Reports on external hardware are welcome.
 
 ## License and feedback
 
