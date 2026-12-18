@@ -42,9 +42,25 @@ Synthetic tests covered device changes and reordering, mixing at +250 ms and −
 
 On one M3 Pro Mac with macOS 26.5.2, we installed the ad hoc signed app from its disk image. We checked English and Simplified Chinese, switched the camera quality between 720p and 1080p, and confirmed that camera and system audio both start off.
 
-The first 10-second four-track test used the built-in display, microphone and camera. All four files decoded. The 3024 × 1964 screen video had 299 frames, the 1920 × 1080 camera video had 300, and both used libx264 at 30 fps. The 48 kHz AAC files contained the 823 Hz calibration tone. The microphone picked up the speaker about 20 ms after the playback track in this measurement. This does not verify intelligibility or lip sync.
+The first 10-second four-track test used the built-in display, microphone and camera. All four files decoded. The 3024 × 1964 screen video had 299 frames, the 1920 × 1080 camera video had 300, and both used libx264 at 30 fps. The 48 kHz AAC files contained the 823 Hz calibration tone. The microphone picked up the speaker about 33 ms after the playback track using the half-amplitude method below. This does not verify intelligibility or lip sync.
 
 That build reported an incomplete camera file. The camera had continued to drain its buffered frames while the timed screen and microphone recording finished. A regression test reproduced the warning with a 59-frame screen and a 60-frame camera target. The fix ignores new camera samples after a timed take's deadline, allowing it to trim the buffered tail to the actual screen frame count. The regression test now produces 59 camera frames. Other synthetic tests check 54,000 timeline positions with jitter and gaps, partial camera output on interruption, both camera resolutions and all four thermal states.
+
+### 30-minute local recording
+
+We installed the fixed build from its DMG and ran one continuous take with the built-in devices, both optional switches on and no Skydive session. The test controller used the normal Start recording and Stop and save buttons. Final files totaled 2.50 GB (decimal). All four started at timestamp zero and decoded in full without errors.
+
+| File | Format | Duration |
+| --- | --- | ---: |
+| `screen.mp4` | 3024 × 1964, 30 fps H.264, 54,019 frames | 1,800.633 s |
+| `camera.mp4` | 1920 × 1080, 30 fps H.264, 54,019 frames | 1,800.633 s |
+| `mic.m4a` | 48 kHz mono AAC | 1,800.668 s |
+| `system.m4a` | 48 kHz stereo AAC | 1,800.633 s |
+
+- Both silent videos had uniform presentation timestamps, 1/30 s apart. The longest and shortest tracks differ by about 35 ms. A 1 Hz check of 48 × 32 grayscale samples found no uniform frames in either stream and no consecutive identical camera samples. Identical screen samples lasted up to seven seconds. This check cannot distinguish a static desktop from repeated frames or rule out short capture gaps.
+- We played a 650 ms, 823 Hz speaker cue near 5 s and 1,790 s. Relative to system audio, the microphone detected the cues about 32 ms and 31 ms later. We measured the half-amplitude onset of the tone in 20 ms windows with a 1 ms step. The difference includes speaker and microphone latency. The two samples showed no appreciable change in relative audio timing. We did not evaluate speech quality or lip sync.
+- All 898 macOS thermal-state samples, taken about every two seconds, were nominal. At ten-second intervals after startup, summed `ps` CPU usage for DiveRec and its two encoders averaged 162.9% (100% represents one logical core, 179 samples). Both encoders remained present. Relaunching reset both recording options to off.
+- This was one workload on one M3 Pro. No case temperature, power or network performance was measured. Results may change with motion, other applications, external devices or a different Mac. We did not repeat the physical timed test after the fix or test the four-track mode alongside Skydive. Test recordings remain private.
 
 ## 中文
 
@@ -60,6 +76,16 @@ That build reported an incomplete camera file. The camera had continued to drain
 
 在一台运行 macOS 26.5.2 的 M3 Pro Mac 上，从磁盘映像安装临时签名版。检查中英文界面、720p 与 1080p 切换，以及重启后摄像头和系统声音均默认关闭。
 
-第一次四轨试录使用内建显示器、麦克风和摄像头。四份文件均通过完整解码。屏幕为 3024 × 1964、299 帧，摄像头为 1920 × 1080、300 帧，均为 libx264、30 帧/秒。两路 48 kHz AAC 都能测到 823 Hz 校准音。麦克风从扬声器收到的短音比系统音轨晚约 20 毫秒。这个结果不能证明讲话清晰或口型完全同步。
+第一次四轨试录使用内建显示器、麦克风和摄像头。四份文件均通过完整解码。屏幕为 3024 × 1964、299 帧，摄像头为 1920 × 1080、300 帧，均为 libx264、30 帧/秒。两路 48 kHz AAC 都能测到 823 Hz 校准音。按下文半幅检测方法，麦克风从扬声器收到的短音比系统音轨晚约 33 毫秒。这个结果不能证明讲话清晰或口型完全同步。
 
 这次试录提示摄像头视频可能不完整。原因是定时录制到点后，等待屏幕和麦克风结束时，后续摄像头画面仍会把缓冲区尾帧提前写出。用屏幕 59 帧、摄像头目标 60 帧的回归测试复现。修复后忽略截止时间后的新画面，按屏幕实际帧数写出剩余缓冲画面，测试得到 59 帧。其他模拟测试覆盖 54,000 个时间点的抖动与缺帧、摄像头中断后保留片段、两档画质和四档热状态。
+
+### 30 分钟本机四轨录制
+
+从修复版 DMG 安装后，使用内建设备，勾选摄像头和系统声音，通过「开始录制」和「停止并保存」连续录制一次，全程未启动 Skydive。最终文件共 2.50 GB。四份素材的起始时间戳均为零，均通过完整解码。
+
+- 屏幕为 3024 × 1964，摄像头为 1920 × 1080。两路均为无声 H.264 视频，各 54,019 帧，时长均为 1,800.633 秒。视频时间戳间隔均为 1/30 秒。每秒抽取一帧并缩小到 48 × 32 灰度图，两路都没有检测到纯色画面。摄像头相邻样本没有完全相同的，屏幕相同样本最长持续 7 秒。抽样无法区分静止桌面与重复帧，也无法排除短暂缺帧。
+- 麦克风为单声道，时长 1,800.668 秒。系统声音为双声道，时长 1,800.633 秒。两路均为 48 kHz AAC。四份素材的最大时长差约为 35 毫秒。
+- 在约第 5 秒和第 1,790 秒播放 650 毫秒的 823 Hz 短音。用 20 毫秒窗口、1 毫秒步长检测振幅达到一半的时刻。麦克风收到短音分别比系统声音晚约 32 和 31 毫秒，包含扬声器和麦克风本身的延迟。两个时间点未发现明显的相对漂移。没有评价说话清晰度或口型同步。
+- 约每两秒读取一次 macOS 热状态，898 次均为正常。启动后每 10 秒用 `ps` 采样一次，两个编码进程始终存在。DiveRec 与两个编码进程的合计 CPU 占用在 179 次采样中平均为 162.9%，其中 100% 代表一个逻辑核心。重新启动后，摄像头和系统声音均恢复关闭。
+- 结果只适用于这台 M3 Pro 的这一次负载，未测量机身温度、功耗或网络表现。画面变化、其他应用、外接设备和不同机型都可能影响结果。修复后未另做 10 秒实机试录，未与 Skydive 同时测试四轨模式，试录素材不公开。
