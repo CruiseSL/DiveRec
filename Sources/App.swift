@@ -18,6 +18,7 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let microphone = NSPopUpButton()
     private let playback = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let cameraMode = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    private let mirrorCamera = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let cameraMenu = NSPopUpButton()
     private let qualityMenu = NSPopUpButton()
     private let cameraLabel = NSTextField(labelWithString: "")
@@ -28,6 +29,7 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var quality = CameraQuality(rawValue: UserDefaults.standard.string(forKey: "cameraQuality") ?? "") ?? .hd
     private var camera: CameraCapture?
     private var previewPanel: NSPanel?
+    private weak var previewLayer: AVCaptureVideoPreviewLayer?
     private var cameraLost = false
     private var originSent = false
     private var approximateStart = false
@@ -112,7 +114,8 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
             image.contentTintColor = .secondaryLabelColor
             label.font = .systemFont(ofSize: 14, weight: .medium)
             label.frame = NSRect(x: 54, y: y + 4, width: 97, height: 22)
-            popup.frame = NSRect(x: 149, y: y - 1, width: popup === qualityMenu ? 236 : 365, height: 32)
+            let compact = popup === cameraMenu || popup === qualityMenu
+            popup.frame = NSRect(x: 149, y: y - 1, width: compact ? 236 : 365, height: 32)
             popup.action = #selector(inputChanged(_:))
             popup.target = self
             popup.setAccessibilityTitleUIElement(label)
@@ -127,13 +130,17 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
         cameraMode.state = .off
         cameraMode.target = self
         cameraMode.action = #selector(reloadDevices)
+        mirrorCamera.frame = NSRect(x: 398, y: 282, width: 120, height: 32)
+        mirrorCamera.state = UserDefaults.standard.bool(forKey: "mirrorCamera") ? .on : .off
+        mirrorCamera.target = self
+        mirrorCamera.action = #selector(mirrorChanged(_:))
         preview.frame = NSRect(x: 392, y: 237, width: 122, height: 34)
         preview.bezelStyle = .rounded
         preview.target = self
         preview.action = #selector(showPreview)
         heat.frame = NSRect(x: 26, y: 196, width: 490, height: 24)
         heat.font = .systemFont(ofSize: 13, weight: .medium)
-        for element in [cameraMode, preview, heat] { content.addSubview(element) }
+        for element in [cameraMode, mirrorCamera, preview, heat] { content.addSubview(element) }
         NotificationCenter.default.addObserver(self, selector: #selector(thermalChanged),
                                                 name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
         reload.image = NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: nil)
@@ -187,6 +194,9 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
         cameraMode.toolTip = tr("Saves two silent videos and separate audio files. Preview uses only the camera.",
                                 "保存两份无声视频和独立音频。预览只开启摄像头。")
         cameraLabel.stringValue = tr("Camera", "摄像头")
+        mirrorCamera.title = tr("Mirror video", "左右镜像")
+        mirrorCamera.toolTip = tr("Flip the camera preview and recording horizontally. Text in the camera image will be reversed.",
+                                  "左右翻转摄像头预览和录制画面。镜头里的文字也会反向，屏幕录制不受影响。")
         qualityLabel.stringValue = tr("Quality", "画质")
         preview.title = tr("Preview", "预览")
         qualityMenu.removeAllItems()
@@ -299,6 +309,7 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
                !InputList.cameras().contains(where: { $0.id == camera.id }) {
                 camera.interrupt()
                 self.cameraLost = true
+                self.updateCameraControls()
                 if self.previewPanel != nil { self.closePreview() }
             }
             if !self.waiting {
@@ -506,6 +517,7 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     Task { @MainActor in await self?.finish(code, final, take, encoder) }
                 })
             session = writer
+            updateCameraControls()
             activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled],
                                                               reason: "Recording local video and audio")
             preparing = false
@@ -570,12 +582,14 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if let camera, !cameraLost && !camera.healthy {
             camera.interrupt()
             cameraLost = true
+            updateCameraControls()
         }
         updateHeat()
         let advice = heatAdvice
         let inputHint = stale ? tr("Check input", "检查录制") : low ? tr("Low mic", "音量低")
             : stats.ready ? "" : tr("Starting", "启动中")
-        let cameraHint = cameraLost ? tr("Camera lost", "镜头断开") : (camera == nil ? "" : tr("Cam", "相机"))
+        let direction = mirrorCamera.state == .on ? tr("Mirrored", "镜像") : tr("Cam", "相机")
+        let cameraHint = cameraLost ? tr("Camera lost", "镜头断开") : (camera == nil ? "" : direction)
         let title = [time, advice.hint.isEmpty ? "" : advice.label, cameraHint, inputHint]
             .filter { !$0.isEmpty }.joined(separator: "  ")
         indicator?.button?.title = " \(title)"
@@ -602,6 +616,7 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func stop() {
         guard let writer = session, !ending else { return }
         ending = true
+        updateCameraControls()
         timer?.invalidate()
         primary.isEnabled = false
         heading.stringValue = tr("Saving", "正在保存")
@@ -613,6 +628,7 @@ final class Recorder: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func finish(_ code: Int32, _ status: CaptureStatus, _ take: TakeFiles, _ encoder: String) async {
         ending = true
+        updateCameraControls()
         timer?.invalidate()
         primary.isEnabled = false
         heading.stringValue = tr("Saving…", "正在保存…")
@@ -691,9 +707,28 @@ private extension Recorder {
         cameraMenu.isEnabled = enabled
         qualityMenu.isEnabled = enabled
         preview.isEnabled = enabled && cameraMenu.selectedItem?.representedObject != nil
+        // Changing direction doesn't reconfigure the capture session or restart the encoder.
+        mirrorCamera.isEnabled = preview.isEnabled || (session != nil && camera != nil && !cameraLost && !ending)
         for label in [cameraLabel, qualityLabel] {
             label.textColor = enabled ? .labelColor : .secondaryLabelColor
         }
+    }
+
+    @objc func mirrorChanged(_ sender: NSButton) {
+        guard sender.isEnabled, cameraMode.state == .on, !ending else { return }
+        mirrorCamera.state = sender.state
+        let mirrored = sender.state == .on
+        UserDefaults.standard.set(mirrored, forKey: "mirrorCamera")
+        camera?.isMirrored = mirrored
+        updatePreviewDirection()
+    }
+
+    func updatePreviewDirection() {
+        guard let layer = previewLayer else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        layer.setAffineTransform(mirrorCamera.state == .on ? CGAffineTransform(scaleX: -1, y: 1) : .identity)
+        CATransaction.commit()
     }
 
     @objc nonisolated func thermalChanged() {
@@ -742,7 +777,7 @@ private extension Recorder {
             permission(tr("Camera", "摄像头"), pane: "Camera")
             return
         }
-        let device = CameraCapture(id: id, quality: quality)
+        let device = CameraCapture(id: id, quality: quality, mirrored: mirrorCamera.state == .on)
         camera = device
         cameraLost = false
         do { try await device.start() }
@@ -760,21 +795,30 @@ private extension Recorder {
         panel.isReleasedWhenClosed = false
         let view = NSView(frame: NSRect(x: 0, y: 60, width: 448, height: 252))
         let layer = AVCaptureVideoPreviewLayer(session: device.session)
+        CameraCapture.disableAutomaticMirroring(layer.connection)
         layer.videoGravity = .resizeAspect
-        view.layer = layer
         view.wantsLayer = true
+        layer.frame = view.bounds
+        view.layer?.addSublayer(layer)
+        previewLayer = layer
+        updatePreviewDirection()
         let name = NSTextField(labelWithString: quality.title)
-        name.frame = NSRect(x: 18, y: 16, width: 286, height: 24)
+        name.frame = NSRect(x: 18, y: 16, width: 178, height: 24)
+        let mirror = NSButton(checkboxWithTitle: mirrorCamera.title, target: self, action: #selector(mirrorChanged(_:)))
+        mirror.frame = NSRect(x: 200, y: 14, width: 123, height: 32)
+        mirror.state = mirrorCamera.state
+        mirror.toolTip = mirrorCamera.toolTip
         let done = NSButton(title: tr("Done", "完成"), target: self, action: #selector(closePreview))
         done.bezelStyle = .rounded
         done.frame = NSRect(x: 325, y: 12, width: 106, height: 36)
         done.keyEquivalent = "\r"
-        for element in [view, name, done] { panel.contentView?.addSubview(element) }
+        for element in [view, name, mirror, done] { panel.contentView?.addSubview(element) }
         previewPanel = panel
         heading.stringValue = tr("Preview only", "仅预览")
         detail.stringValue = tr("No recording is being saved.", "不会保存预览画面。")
         window.beginSheet(panel) { [weak self] _ in
             guard let self else { return }
+            self.previewLayer = nil
             layer.session = nil
             self.previewPanel = nil
             device.stop()

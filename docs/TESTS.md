@@ -62,6 +62,10 @@ We installed the fixed build from its DMG and ran one continuous take with the b
 - All 898 macOS thermal-state samples, taken about every two seconds, were nominal. At ten-second intervals after startup, summed `ps` CPU usage for DiveRec and its two encoders averaged 162.9% (100% represents one logical core, 179 samples). Both encoders remained present. Relaunching reset both recording options to off.
 - This was one workload on one M3 Pro. No case temperature, power or network performance was measured. Results may change with motion, other applications, external devices or a different Mac. We did not repeat the physical timed test after the fix or test the four-track mode alongside Skydive. Test recordings remain private.
 
+## 1.5.0 mirror checks
+
+At both 720p and 1080p, synthetic images have different left and right colors and a brighter bottom half. The test uses padded NV12 rows and runs one 18-frame H.264 recording per quality. It switches mirroring on after six frames and off after twelve. Each decoded frame must match the expected orientation, chroma order and 30 fps timestamp. The tests use no live camera, screen or microphone input.
+
 ## 中文
 
 三轮测试在同一台 Apple 芯片 Mac 上先后进行。每轮从 Skydive 恢复聆听起取前 163.98 秒，约每 0.6 秒读取一次弱网提示，按首次出现到首次消失计算时长。外部测试脚本使用辅助功能，DiveRec 本身无需辅助功能权限。
@@ -89,3 +93,7 @@ We installed the fixed build from its DMG and ran one continuous take with the b
 - 在约第 5 秒和第 1,790 秒播放 650 毫秒的 823 Hz 短音。用 20 毫秒窗口、1 毫秒步长检测振幅达到一半的时刻。麦克风收到短音分别比系统声音晚约 32 和 31 毫秒，包含扬声器和麦克风本身的延迟。两个时间点未发现明显的相对漂移。没有评价说话清晰度或口型同步。
 - 约每两秒读取一次 macOS 热状态，898 次均为正常。启动后每 10 秒用 `ps` 采样一次，两个编码进程始终存在。DiveRec 与两个编码进程的合计 CPU 占用在 179 次采样中平均为 162.9%，其中 100% 代表一个逻辑核心。重新启动后，摄像头和系统声音均恢复关闭。
 - 结果只适用于这台 M3 Pro 的这一次负载，未测量机身温度、功耗或网络表现。画面变化、其他应用、外接设备和不同机型都可能影响结果。修复后未另做 10 秒实机试录，未与 Skydive 同时测试四轨模式，试录素材不公开。
+
+### 1.5.0 左右镜像检查
+
+合成画面左右颜色不同，下半部分更亮，NV12 每行带有填充。720p 和 1080p 各编码一段 18 帧的 H.264 视频。前 6 帧关闭镜像，中间 6 帧开启，最后 6 帧关闭。逐帧解码检查方向、色度顺序和 30 帧/秒的时间戳。测试不采集摄像头、屏幕或麦克风。

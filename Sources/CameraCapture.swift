@@ -1,4 +1,5 @@
 import AVFoundation
+import Accelerate
 import CoreMedia
 import CoreVideo
 
@@ -20,13 +21,22 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
     private var lastArrival: Double?
     private var broken = false
     private var stopped = false
+    private var mirrorFrames: Bool
     // Only touched on the frame queue.
     private var writer: CameraWriter?
     private var frozen = false
 
-    init(id: String, quality: CameraQuality) {
+    init(id: String, quality: CameraQuality, mirrored: Bool) {
         self.id = id
         self.quality = quality
+        self.mirrorFrames = mirrored
+    }
+
+    // The UI can change direction mid-take. Read the setting once per frame so
+    // luminance and chroma always have the same orientation.
+    var isMirrored: Bool {
+        get { lock.withLock { mirrorFrames } }
+        set { lock.withLock { mirrorFrames = newValue } }
     }
 
     var healthy: Bool {
@@ -72,10 +82,15 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
         output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange]
         output.alwaysDiscardsLateVideoFrames = true
         output.setSampleBufferDelegate(self, queue: frames)
-        if let connection = output.connection(with: .video), connection.isVideoMirroringSupported {
-            connection.automaticallyAdjustsVideoMirroring = false
-            connection.isVideoMirrored = false
-        }
+        Self.disableAutomaticMirroring(output.connection(with: .video))
+    }
+
+    // Both paths start with the original image, including on cameras that
+    // automatically mirror their preview. We apply the user's choice once.
+    static func disableAutomaticMirroring(_ connection: AVCaptureConnection?) {
+        guard let connection, connection.isVideoMirroringSupported else { return }
+        connection.automaticallyAdjustsVideoMirroring = false
+        connection.isVideoMirrored = false
     }
 
     func start() async throws {
@@ -97,7 +112,8 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
     }
 
     // Copy active NV12 rows only. Some cameras add stride padding at every row.
-    static func packed(_ image: CVPixelBuffer, quality: CameraQuality) throws -> Data {
+    func packed(_ image: CVPixelBuffer) throws -> Data {
+        let mirrored = isMirrored
         guard CVPixelBufferGetPixelFormatType(image) == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
               CVPixelBufferGetWidth(image) == quality.width, CVPixelBufferGetHeight(image) == quality.height,
               CVPixelBufferGetPlaneCount(image) == 2,
@@ -116,7 +132,20 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
                       let source = CVPixelBufferGetBaseAddressOfPlane(image, plane) else {
                     throw CameraFailure.format
                 }
-                if stride == width {
+                if mirrored {
+                    // Reflect directly into the encoder buffer. NV12 chroma is
+                    // interleaved, so reverse 16-bit CbCr pairs, never the bytes.
+                    let columns = vImagePixelCount(plane == 0 ? width : width / 2)
+                    var input = vImage_Buffer(data: source, height: vImagePixelCount(rows),
+                                              width: columns, rowBytes: stride)
+                    var output = vImage_Buffer(data: destination, height: vImagePixelCount(rows),
+                                               width: columns, rowBytes: width)
+                    let flags = vImage_Flags(kvImageDoNotTile)
+                    let result = plane == 0
+                        ? vImageHorizontalReflect_Planar8(&input, &output, flags)
+                        : vImageHorizontalReflect_Planar16U(&input, &output, flags)
+                    guard result == kvImageNoError else { throw CameraFailure.format }
+                } else if stride == width {
                     memcpy(destination, source, width * rows)
                 } else {
                     for row in 0..<rows {
@@ -142,7 +171,7 @@ final class CameraCapture: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
         }
         if initial { first.signal() }
         guard let writer else { return }
-        do { try writer.append(Self.packed(image, quality: quality), at: timestamp.seconds) }
+        do { try writer.append(packed(image), at: timestamp.seconds) }
         catch { interrupt() }
     }
 

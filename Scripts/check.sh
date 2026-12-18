@@ -36,7 +36,7 @@ for mode in tone silence stop; do
   fi
 done
 if command -v ffprobe >/dev/null && command -v ffmpeg >/dev/null; then
-  for media in "$folder"/short/camera.mp4 "$folder"/{three,four,disconnect}/*.{m4a,mp4}; do
+  for media in "$folder"/mirror/*.mp4 "$folder"/short/camera.mp4 "$folder"/{three,four,disconnect}/*.{m4a,mp4}; do
     ffmpeg -nostdin -xerror -v error -i "$media" -f null -
   done
   # Hash encoded packets, independent of MP4 headers and timestamps.

@@ -28,12 +28,17 @@ struct CameraChecks {
         }
     }
 
-    static func image(_ quality: CameraQuality) throws -> Data {
+    static func pixelBuffer(_ quality: CameraQuality) throws -> CVPixelBuffer {
         var image: CVPixelBuffer?
         let attributes = [kCVPixelBufferBytesPerRowAlignmentKey: 512] as CFDictionary
         let code = CVPixelBufferCreate(kCFAllocatorDefault, quality.width, quality.height,
                                        kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, attributes, &image)
         guard code == kCVReturnSuccess, let image else { throw CameraFailure.format }
+        return image
+    }
+
+    static func image(_ quality: CameraQuality) throws -> Data {
+        let image = try pixelBuffer(quality)
         CVPixelBufferLockBaseAddress(image, [])
         for plane in 0...1 {
             let base = CVPixelBufferGetBaseAddressOfPlane(image, plane)!
@@ -43,15 +48,86 @@ struct CameraChecks {
             }
         }
         CVPixelBufferUnlockBaseAddress(image, [])
-        let bytes = try CameraCapture.packed(image, quality: quality)
+        let camera = CameraCapture(id: "synthetic", quality: quality, mirrored: false)
+        let bytes = try camera.packed(image)
         precondition(bytes.count == quality.width * quality.height * 3 / 2)
         precondition(bytes[quality.width] == 33 && bytes.last == 128)
         return bytes
     }
 
+    // Two unequal colors, a brighter bottom half, and padded source rows make
+    // horizontal flips distinguishable from rotation, byte swaps and stride bugs.
+    static func checkMirror(_ quality: CameraQuality, in temp: URL, encoder: String) async throws {
+        let image = try pixelBuffer(quality)
+        let w = quality.width, h = quality.height
+        CVPixelBufferLockBaseAddress(image, [])
+        let yBase = CVPixelBufferGetBaseAddressOfPlane(image, 0)!
+        let uvBase = CVPixelBufferGetBaseAddressOfPlane(image, 1)!
+        let uv = (0..<w).map { i -> UInt8 in
+            i < w / 2 ? (i % 2 == 0 ? 90 : 150) : (i % 2 == 0 ? 168 : 104)
+        }
+        for row in 0..<h {
+            let y = yBase.advanced(by: row * CVPixelBufferGetBytesPerRowOfPlane(image, 0))
+            memset(y, row < h / 2 ? 48 : 72, w / 2)
+            memset(y.advanced(by: w / 2), row < h / 2 ? 160 : 184, w / 2)
+            if row < h / 2 {
+                let dst = uvBase.advanced(by: row * CVPixelBufferGetBytesPerRowOfPlane(image, 1))
+                uv.withUnsafeBytes { dst.copyMemory(from: $0.baseAddress!, byteCount: w) }
+            }
+        }
+        CVPixelBufferUnlockBaseAddress(image, [])
+
+        let camera = CameraCapture(id: "synthetic", quality: quality, mirrored: false)
+        let original = try camera.packed(image)
+        camera.isMirrored = true
+        let flipped = try camera.packed(image)
+        precondition(flipped[0] == 160 && flipped[w - 1] == 48 && flipped[w * h - 1] == 72)
+        precondition(Array(flipped[(w*h)..<(w*h+2)]) == [168, 104] && Array(flipped.suffix(2)) == [90, 150])
+        camera.isMirrored = false
+        let restored = try camera.packed(image)
+        precondition(restored == original)
+
+        // Keep one writer open across both switches, then decode the actual MP4.
+        let url = temp.appendingPathComponent("mirror-" + quality.rawValue + ".mp4")
+        let writer = try CameraWriter(encoder: encoder, output: url, quality: quality, seconds: nil)
+        try writer.setOrigin(500)
+        for frame in 0..<18 {
+            camera.isMirrored = (6..<12).contains(frame)
+            try writer.append(camera.packed(image), at: 500 + Double(frame) / 30)
+        }
+        precondition(writer.finish(screenFrames: 18))
+        try await expect(url, media: .video, seconds: 0.6, width: w)
+        let asset = AVURLAsset(url: url)
+        let track = try await asset.loadTracks(withMediaType: .video)[0]
+        let reader = try AVAssetReader(asset: asset)
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+        ])
+        reader.add(output)
+        guard reader.startReading() else { throw reader.error ?? CameraFailure.encoder }
+        var count = 0
+        while let sample = output.copyNextSampleBuffer(), let decoded = sample.imageBuffer {
+            let bytes = try camera.packed(decoded)
+            let expected = (6..<12).contains(count) ? flipped : original
+            let offset = w * h + w / 4
+            for i in [w/4, 3*w/4, w*h-w/4, offset, offset+1, offset+w/2, offset+w/2+1] {
+                precondition(abs(Int(bytes[i]) - Int(expected[i])) < 8, "Wrong mirror direction or chroma")
+            }
+            precondition(abs(sample.presentationTimeStamp.seconds - Double(count)/30) < 0.001)
+            count += 1
+        }
+        precondition(count == 18 && reader.status == .completed)
+        print(quality.rawValue, "camera mirror off/on/off, chroma, timing and decoded frames OK")
+    }
+
     static func main() async throws {
         let temp = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let encoder = CommandLine.arguments[2]
+        let mirrorFolder = temp.appendingPathComponent("mirror", isDirectory: true)
+        try FileManager.default.createDirectory(at: mirrorFolder, withIntermediateDirectories: false)
+        for quality in CameraQuality.allCases {
+            try await checkMirror(quality, in: mirrorFolder, encoder: encoder)
+        }
         let plain = TakeFiles(destination: Capture.destination(in: temp), separate: false)
         precondition(plain.directory == nil && plain.camera == nil && plain.microphone == nil)
         precondition(HeatAdvice(.nominal, hdCamera: true).hint.isEmpty)
