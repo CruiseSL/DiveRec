@@ -2,7 +2,7 @@
 
 <p align="center"><strong>We built DiveRec to reduce Skydive’s “Slow connection” warnings while recording the screen on a Mac.</strong></p>
 
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg">Download 1.4.0 for Apple silicon</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">Earlier Skydive comparison</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">Releases</a></p>
+<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.5.0/DiveRec-1.5.0-arm64.dmg">Download 1.5.0 for Apple silicon</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">Earlier Skydive comparison</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">Releases</a></p>
 
 We wanted to record a ChatGPT Skydive demo. If we started recording in OpenScreen before connecting to Skydive, we kept seeing **“Slow connection”**. Sometimes Skydive couldn’t connect at all. As soon as we stopped recording, it worked again.
 
@@ -10,15 +10,15 @@ So we built DiveRec to encode video on the **CPU**, leaving the Mac’s hardware
 
 DiveRec records your screen, pointer and microphone to a local MP4. You can also save the camera and system audio separately for editing. It works independently of Skydive and requires no account.
 
-**New in 1.4.0** Preview your camera, record it separately and monitor thermal pressure. Camera and system audio are off at every launch. [See the 30-minute four-track test](docs/TESTS.md#30-minute-local-recording).
+**New in 1.5.0** Turn **Mirror video** on or off in Preview or while recording. Only the camera image flips. Leave it off when showing printed text. [See the mirror tests](docs/TESTS.md#150-mirror-checks).
 
-<p align="center"><img src="docs/app-en.png" width="560" alt="DiveRec with independent 1080p camera recording and system audio selected"></p>
+<p align="center"><img src="docs/app-en.png" width="560" alt="DiveRec with independent 1080p camera recording and system audio selected"><br><sub>Camera and audio settings in 1.4.0 · <a href="docs/TESTS.md#30-minute-local-recording">30-minute four-track test</a></sub></p>
 
 ## Install
 
 You need an Apple silicon Mac with **macOS 14 or later**. The DMG includes FFmpeg and x264. No Homebrew installation is required.
 
-1. Download the [DMG](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg) and compare its SHA-256 with [SHA256SUMS](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/SHA256SUMS) using `shasum -a 256 ~/Downloads/DiveRec-1.4.0-arm64.dmg`.
+1. Download the [DMG](https://github.com/CruiseSL/DiveRec/releases/download/v1.5.0/DiveRec-1.5.0-arm64.dmg) and compare its SHA-256 with [SHA256SUMS](https://github.com/CruiseSL/DiveRec/releases/download/v1.5.0/SHA256SUMS) using `shasum -a 256 ~/Downloads/DiveRec-1.5.0-arm64.dmg`.
 2. Open the disk image, drag DiveRec into Applications, then open the copied app.
 3. This build has an **ad hoc signature**. It has no Developer ID signature or Apple notarization. macOS may block the first launch. Review [Apple's guidance](https://support.apple.com/en-us/102445) before proceeding. You can also build from the source below.
 4. On your first test, allow screen recording and microphone access in **System Settings → Privacy & Security**. If macOS asks you to quit and reopen, do that before trying again. Older local versions may have separate permission entries. If permissions stop working after an update, see [how to reauthorize the installed copy](docs/BUILD.md#test-the-installed-copy).
@@ -28,7 +28,7 @@ You need an Apple silicon Mac with **macOS 14 or later**. The DMG includes FFmpe
 - Choose the display and microphone. DiveRec remembers explicit selections. If a device is missing, reconnect it or select another one. Use the refresh button to rescan.
 - To include an assistant’s replies or other playback, check **Record system audio + separate audio files**. It is off at every launch.
 - For a second angle, check **Record camera as a separate video**, choose the camera and quality, then click **Preview** to frame your shot. Allow camera access on first preview or recording. Preview uses just the camera and saves nothing. Click **Done** to close it. Camera recording starts off at every launch.
-- **Mirror video** is available in the 1.5.0 development build. Switch it on beside the camera selector or in **Preview**. To change direction mid-take, reopen DiveRec from the Dock. Only subsequent frames of `camera.mp4` flip horizontally. The screen and audio are unchanged. The setting starts off and is remembered. Leave it off to keep text facing the camera readable.
+- Turn on **Mirror video** beside the camera selector or in **Preview**. To change direction mid-take, reopen DiveRec from the Dock. Only subsequent frames of `camera.mp4` flip horizontally. The screen and audio are unchanged. The setting starts off and is remembered. Leave it off to keep text facing the camera readable.
 - Click **10s test**, wait for the menu bar timer and say a sentence. Play the file back to check your voice. The level meter can detect a quiet signal, but cannot tell whether a voice was intelligible.
 - Click **Start recording**. After the three-second countdown, start your demo. Click the menu bar timer to stop, or reopen the window and click **Stop and save**.
 - Find the file in `~/Movies/DiveRec/`. **Show in Finder** selects the most recent recording. Switch between English, Simplified Chinese and the system language in the top-right menu.
@@ -66,7 +66,7 @@ We tested three setups on the same Mac for about 164 seconds each. Skydive’s �
 
 ## Build and test
 
-Use an Apple silicon Mac with Xcode or the Command Line Tools and a macOS 14+ SDK. The first build downloads and checks pinned source archives, then compiles a local-only FFmpeg helper. For offline builds, extract the [1.4.0 source bundle](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-source.tar.gz) and keep the hidden `.work/sources/` folder. Run these commands from the project directory.
+Use an Apple silicon Mac with Xcode or the Command Line Tools and a macOS 14+ SDK. The first build downloads and checks pinned source archives, then compiles a local-only FFmpeg helper. For offline builds, extract the [1.5.0 source bundle](https://github.com/CruiseSL/DiveRec/releases/download/v1.5.0/DiveRec-1.5.0-source.tar.gz) and keep the hidden `.work/sources/` folder. Run these commands from the project directory.
 
 ```sh
 Scripts/build.sh
@@ -74,9 +74,9 @@ Scripts/check.sh
 open build/DiveRec.app
 ```
 
-Tests cover device changes, both camera resolutions, timestamp alignment, partial files on disconnect, thermal warnings, tones, silence, early stop and mixing. They do not capture your desktop, camera or microphone. A full FFmpeg and ffprobe on PATH enable additional decoding checks.
+Tests cover device changes, mirror changes at both camera resolutions, timestamp alignment, partial files on disconnect, thermal warnings, tones, silence, early stop and mixing. They do not capture your desktop, camera or microphone. A full FFmpeg and ffprobe on PATH enable additional decoding checks.
 
-See [packaging and release verification](docs/BUILD.md) for signing, notarization, source archives and regenerating the comparison. Output is 30 fps H.264 (libx264, veryfast, zerolatency, 14 Mbps screen target, 3 or 6 Mbps camera target) with 48 kHz AAC. Odd image dimensions are padded to even values. The built-in screen, microphone and camera were tested on macOS 26.5.2. Reports on external hardware are welcome.
+See [packaging and release verification](docs/BUILD.md) for signing, notarization, source archives and regenerating the comparison. Output is 30 fps H.264 (libx264, veryfast, zerolatency, 14 Mbps screen target, 3 or 6 Mbps camera target) with 48 kHz AAC. Odd image dimensions are padded to even values. The 1.4.0 hardware tests used the built-in screen, microphone and camera on macOS 26.5.2. The 1.5.0 mirror tests used synthetic frames. Reports on external hardware are welcome.
 
 ## License and feedback
 

@@ -2,7 +2,7 @@
 
 <p align="center"><strong>我们做 DiveRec，是为了解决录屏时 Skydive 频繁提示「弱网」的问题。</strong></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg">下载 1.4.0 · Apple 芯片版</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">早期 Skydive 对比</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">所有版本</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.5.0/DiveRec-1.5.0-arm64.dmg">下载 1.5.0 · Apple 芯片版</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">早期 Skydive 对比</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">所有版本</a></p>
 
 最初，我们想在 Mac 上录一段 ChatGPT Skydive 的演示，却发现只要先用 OpenScreen 开始录屏，Skydive 就会反复提示「弱网」，有时甚至连不上。停掉录屏，连接就恢复正常了。
 
@@ -10,15 +10,15 @@
 
 DiveRec 默认把屏幕、鼠标指针和麦克风声音录成一个本地 MP4。需要后期剪辑时，还可以把摄像头画面和系统声音单独保存。录普通教程也能用，无需账号。
 
-**1.4.0 新增摄像头预览、独立录制和热状态提醒。** 摄像头与系统声音每次启动都默认关闭。查看 [30 分钟四轨实测](docs/TESTS.md#30-分钟本机四轨录制)。
+**1.5.0 新增摄像头左右镜像。** 预览和录制时都能切换，只翻转摄像头画面。对着镜头展示文字时，建议关闭镜像。[查看镜像测试](docs/TESTS.md#150-左右镜像检查)。
 
-<p align="center"><img src="docs/app-zh.png" width="560" alt="DiveRec 中文界面，已勾选系统声音和独立摄像头，画质为 1080p"></p>
+<p align="center"><img src="docs/app-zh.png" width="560" alt="DiveRec 中文界面，已勾选系统声音和独立摄像头，画质为 1080p"><br><sub>1.4.0 摄像头和声音设置 · <a href="docs/TESTS.md#30-分钟本机四轨录制">30 分钟四轨实测</a></sub></p>
 
 ## 安装
 
 适用于搭载 Apple 芯片、运行 **macOS 14 或更高版本** 的 Mac。安装包已包含 FFmpeg 和 x264，无需安装 Homebrew。
 
-1. 下载 [DMG](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-arm64.dmg)。可在终端运行 `shasum -a 256 ~/Downloads/DiveRec-1.4.0-arm64.dmg`，与 [SHA256SUMS](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/SHA256SUMS) 对照。
+1. 下载 [DMG](https://github.com/CruiseSL/DiveRec/releases/download/v1.5.0/DiveRec-1.5.0-arm64.dmg)。可在终端运行 `shasum -a 256 ~/Downloads/DiveRec-1.5.0-arm64.dmg`，与 [SHA256SUMS](https://github.com/CruiseSL/DiveRec/releases/download/v1.5.0/SHA256SUMS) 对照。
 2. 打开 DMG，把 DiveRec 拖到「应用程序」，从安装后的位置打开。
 3. 这个版本使用**本地临时签名（ad hoc）**，没有 Developer ID 签名，也没有经过 Apple 公证。首次打开时 macOS 可能拦截，请先阅读 [Apple 的说明](https://support.apple.com/zh-cn/102445)，确认来源可信。也可以按下方说明自行编译。
 4. 首次试录时，在「系统设置 → 隐私与安全性」中允许 DiveRec 录制屏幕和使用麦克风。如果系统要求退出并重新打开，完成后再试录。旧版和新版可能各有一条权限记录。更新后若开关已打开却仍提示没有权限，见[重新授权说明](docs/BUILD.md#中文速查)。
@@ -28,7 +28,7 @@ DiveRec 默认把屏幕、鼠标指针和麦克风声音录成一个本地 MP4�
 - **选设备**。选好显示器和麦克风，DiveRec 会记住你手动选择的设备。设备拔出后可以重新连接并点刷新，也可以换一个设备。
 - **选声音**。想录到助手的回答，勾选「录制系统声音并保留独立音轨」。每次启动都默认关闭。
 - **选摄像头**。勾选「独立录制摄像头画面」，选摄像头和画质。首次预览或录制时需要允许摄像头权限。点「预览」检查构图，点「完成」关闭。预览时只打开摄像头，不保存画面。摄像头录制每次启动默认关闭。
-- **左右镜像（1.5.0 开发版）**。在摄像头菜单旁或「预览」窗口勾选「左右镜像」，保存的画面与预览方向一致。录制中点程序坞里的 DiveRec 图标重新打开窗口，也能随时切换。只有切换后的 `camera.mp4` 画面会左右翻转，屏幕和声音不受影响。首次默认关闭，之后记住上次选择。拍摄文字时建议关闭。
+- **左右镜像**。在摄像头菜单旁或「预览」窗口勾选「左右镜像」，保存的画面与预览方向一致。录制中点程序坞里的 DiveRec 图标重新打开窗口，也能随时切换。只有切换后的 `camera.mp4` 画面会左右翻转，屏幕和声音不受影响。首次默认关闭，之后记住上次选择。拍摄文字时建议关闭。
 - **试录 10 秒**。等菜单栏开始计时，说一句完整的话。用「查看文件」打开录屏，回放检查人声和系统声音。麦克风电平只能提示有没有信号，不能判断说话是否清楚。
 - **开始录制**。倒数 3 秒后开始。点菜单栏计时器即可停止，也可以重新打开窗口点「停止并保存」。文件放在 `~/Movies/DiveRec/`。右上角可以切换简体中文、English 或跟随系统。
 
@@ -67,7 +67,7 @@ DiveRec 默认把屏幕、鼠标指针和麦克风声音录成一个本地 MP4�
 
 ## 从源码构建
 
-需要 Apple 芯片 Mac、Xcode 或命令行工具和 macOS 14 以上 SDK。首次构建会下载固定版本的依赖并校验哈希，再编译仅支持本地输入输出的 FFmpeg。离线构建请下载 [1.4.0 完整源码包](https://github.com/CruiseSL/DiveRec/releases/download/v1.4.0/DiveRec-1.4.0-source.tar.gz)，解压后保留隐藏目录 `.work/sources/`。在源码根目录运行以下命令。
+需要 Apple 芯片 Mac、Xcode 或命令行工具和 macOS 14 以上 SDK。首次构建会下载固定版本的依赖并校验哈希，再编译仅支持本地输入输出的 FFmpeg。离线构建请下载 [1.5.0 完整源码包](https://github.com/CruiseSL/DiveRec/releases/download/v1.5.0/DiveRec-1.5.0-source.tar.gz)，解压后保留隐藏目录 `.work/sources/`。在源码根目录运行以下命令。
 
 ```sh
 Scripts/build.sh
@@ -75,9 +75,9 @@ Scripts/check.sh
 open build/DiveRec.app
 ```
 
-自动测试覆盖设备变化、两档摄像头画质、时间戳对齐、断开后的文件保留、热状态提示、测试音、静音、提前停止和混音，不采集桌面、摄像头或麦克风。系统路径里有完整的 FFmpeg 和 ffprobe 时还会做解码检查。签名、打包、公证和对比视频生成见[构建说明](docs/BUILD.md)。
+自动测试覆盖设备变化、两档画质下的镜像切换、时间戳对齐、断开后的文件保留、热状态提示、测试音、静音、提前停止和混音，不采集桌面、摄像头或麦克风。系统路径里有完整的 FFmpeg 和 ffprobe 时还会做解码检查。签名、打包、公证和对比视频生成见[构建说明](docs/BUILD.md)。
 
-视频为 H.264，30 帧/秒，libx264 使用 veryfast 和 zerolatency，屏幕目标码率 14 Mbps，摄像头 720p 和 1080p 分别为 3 和 6 Mbps。宽高为奇数时补齐到偶数。音频为 48 kHz AAC。实机使用 macOS 26.5.2 和内建设备，欢迎反馈其他设备上的结果。
+视频为 H.264，30 帧/秒，libx264 使用 veryfast 和 zerolatency，屏幕目标码率 14 Mbps，摄像头 720p 和 1080p 分别为 3 和 6 Mbps。宽高为奇数时补齐到偶数。音频为 48 kHz AAC。1.4.0 实机测试使用 macOS 26.5.2 和内建设备。1.5.0 的镜像测试使用合成画面，欢迎反馈不同摄像头上的表现。
 
 ## 许可与反馈
 
