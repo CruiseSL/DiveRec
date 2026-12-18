@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="668" height="168" viewBox="0 0 668 168" role="img" aria-labelledby="title">
+  <title id="title">DiveRec</title>
+  <defs>
+    <radialGradient id="sea" cx="11%" cy="13%" r="102%">
+      <stop stop-color="#0054fa"/>
+      <stop offset=".28" stop-color="#001965"/>
+      <stop offset=".62" stop-color="#020938"/>
+      <stop offset="1" stop-color="#020528"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".6" y2="1">
+      <stop stop-color="#1577ff"/>
+      <stop offset=".46" stop-color="#002990"/>
+      <stop offset="1" stop-color="#021970"/>
+    </linearGradient>
+    <linearGradient id="crest" x1=".23" x2=".72" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".76" stop-color="#d9e8fc"/>
+      <stop offset="1" stop-color="#77ccff"/>
+    </linearGradient>
+    <linearGradient id="current" x1=".04" y1=".78" x2=".97" y2=".3">
+      <stop stop-color="#00eadf"/>
+      <stop offset=".42" stop-color="#00b7ff"/>
+      <stop offset="1" stop-color="#005bff"/>
+    </linearGradient>
+    <linearGradient id="wave" x1=".4" y1=".48" x2=".52" y2="1">
+      <stop stop-color="#0098ff"/>
+      <stop offset=".68" stop-color="#0057f9"/>
+      <stop offset="1" stop-color="#00dfff"/>
+    </linearGradient>
+    <style>@media (prefers-color-scheme: dark) { #wordmark { fill: #f1f6ff } }</style>
+  </defs>
+  <g id="mark" transform="translate(12 12)">
+    <path fill="url(#sea)" stroke="url(#rim)" stroke-width="1.2"
+          d="M44 1H100C128 1 143 16 143 44V100C143 128 128 143 100 143H44C16 143 1 128 1 100V44C1 16 16 1 44 1Z"/>
+    <path fill="url(#crest)"
+          d="M29 23H75C102 23 120 44 120 69C120 90 99 100 78 96L80 94C90 91 99 82 99 69C99 54 87 43.5 72 43.5H29Z"/>
+    <path fill="url(#current)"
+          d="M29 106C39 90.8 55 88.5 70 92C90 96.8 110 96 120 68C123 98 103 121 73 121H29Z"/>
+    <path fill="url(#wave)"
+          d="M29 121C48 94 66 99 90 94C106 91 117 79 120 68C123 98 103 121 73 121Z"/>
+    <circle fill="#ff2922" cx="71" cy="69" r="11.6"/>
+  </g>
+  <g id="wordmark" transform="translate(184 40)" fill="#0b1736" fill-rule="evenodd">
+    <path d="M0 0H33C60 0 78 17 78 44S60 88 33 88H0ZM18.5 16V72H32C49.5 72 59 61.5 59 44S49.5 16 32 16Z"/>
+    <circle cx="97" cy="6.5" r="10.1"/>
+    <path d="M88.5 24H105.5V88H88.5ZM113 24H131.5L147.5 69.5L163.5 24H181.5L157 88H137.5Z"/>
+    <path id="e" d="M247 61H200C201.5 70.5 208 75.6 217.4 75.6C224.7 75.6 230.1 73 234.1 68L245.4 76.5C239 85.4 229.6 89.6 216.8 89.6C196.2 89.6 182.6 75.8 182.6 56C182.6 36.7 196.2 22.4 215.6 22.4C235.1 22.4 247.4 36.1 247.4 55.2C247.4 57.1 247.3 59.2 247 61ZM200.4 49.7H230.4C229 41 223.8 35.9 215.6 35.9C207.4 35.9 202.1 40.9 200.4 49.7Z"/>
+    <path d="M259 0H295.6C316.6 0 329.8 11.4 329.8 29.3C329.8 42 323.2 51 312.1 55.7L333.8 88H312.5L293.4 59H277.5V88H259ZM277.5 16V43H295.2C305.7 43 311 37.8 311 29.4C311 20.6 305.4 16 294.9 16Z"/>
+    <use href="#e" x="153"/>
+    <path d="M470.5 38.7L456.4 46.3C453.7 40.9 448.7 37.4 442.1 37.4C432.4 37.4 425.3 45.2 425.3 56S432.4 74.6 442.1 74.6C448.7 74.6 453.7 71.1 456.4 65.7L470.5 73.3C464.9 83.9 454.9 89.6 441.8 89.6C422.3 89.6 408 75.3 408 56S422.3 22.4 441.8 22.4C454.9 22.4 464.9 28.1 470.5 38.7Z"/>
+  </g>
+</svg>

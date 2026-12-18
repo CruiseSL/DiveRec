@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "录制所选麦克风的声音，视频仅保存在本机。";
+"NSScreenCaptureUsageDescription" = "将所选显示器画面和鼠标指针录制到本机 MP4 文件。";

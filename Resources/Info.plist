@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string></array>
+    <key>NSHumanReadableCopyright</key><string>© 2026 DiveRec contributors. GPL-3.0-only.</string>
+    <key>CFBundleDisplayName</key><string>DiveRec</string>
+    <key>CFBundleName</key><string>DiveRec</string>
+    <key>CFBundleExecutable</key><string>DiveRec</string>
+    <key>CFBundleIconFile</key><string>DiveRec.icns</string>
+    <key>CFBundleIdentifier</key><string>io.github.CruiseSL.DiveRec</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.3.0</string>
+    <key>CFBundleVersion</key><string>4</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>Record your chosen microphone to a local video file.</string>
+    <key>NSScreenCaptureUsageDescription</key><string>Record the selected display and pointer to a local MP4 file.</string>
+</dict>
+</plist>
