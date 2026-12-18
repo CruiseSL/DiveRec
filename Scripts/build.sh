@@ -2,7 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ "$(uname -m)" == arm64 ]] || { echo "This release targets Apple silicon." >&2; exit 1; }
-[[ -x build/ffmpeg ]] || Scripts/encoder.sh
+if [[ ! -x build/ffmpeg ]] || ! build/ffmpeg -hide_banner -demuxers 2>&1 | grep ' rawvideo ' >/dev/null; then
+  Scripts/encoder.sh
+fi
 mkdir -p build .work
 scratch="$(mktemp -d "$PWD/.work/app.XXXXXXXX")"
 trap 'rm -rf -- "$scratch"' EXIT

@@ -52,6 +52,15 @@ struct InputList {
     var microphones: [InputDevice] = []
     var preferredMic: String?
 
+    @MainActor static func cameras() -> [InputDevice] {
+        let discovery = AVCaptureDevice.DiscoverySession(deviceTypes: [.builtInWideAngleCamera, .external],
+                                                        mediaType: .video, position: .unspecified)
+        return discovery.devices.filter { $0.isConnected }.map {
+            let name = $0.deviceType == .builtInWideAngleCamera ? tr("Built-in camera", "内置摄像头") : $0.localizedName
+            return InputDevice(id: $0.uniqueID, name: name)
+        }
+    }
+
     @MainActor static func current() -> InputList {
         var list = InputList()
         // FFmpeg's AVFoundation input enumerates CGGetActiveDisplayList, not NSScreen.screens.

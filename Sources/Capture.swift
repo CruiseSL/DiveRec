@@ -14,22 +14,50 @@ enum Capture {
         return directory.appendingPathComponent("DiveRec-\(stamp.string(from: date))-\(UUID().uuidString.prefix(6)).mp4")
     }
 
-    static func arguments(for url: URL, seconds: Int? = nil, source: [String]) -> [String] {
-        let meter = "aresample=48000,asetnsamples=n=12000:p=0," +
+    static func arguments(for url: URL, seconds: Int? = nil, source: [String],
+                          microphone: URL? = nil) -> [String] {
+        let resample = microphone == nil ? "aresample=48000" : "aresample=48000:async=100:first_pts=0"
+        let meter = resample + ",asetnsamples=n=12000:p=0," +
             "astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=Peak_level," +
             "ametadata=mode=print:key=lavfi.astats.Overall.Peak_level"
         let duration = seconds.map { ["-t", String($0)] } ?? []
-        return ["-hide_banner", "-nostats", "-loglevel", "info", "-n"] + source + duration + [
-            "-map", "0:v:0", "-map", "0:a:0", "-af", meter,
-            // AVFoundation can pass a microsecond time base without a nominal frame rate.
-            // Give x264 an explicit fps for rate control as well as setting the capture rate.
-            "-r:v", frameRate, "-fps_mode:v", "cfr",
-            "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-pix_fmt", "yuv420p",
-            "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency",
-            "-b:v", "14M", "-g", "60",
-            "-video_track_timescale", "60000", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
-            "-movflags", "+hybrid_fragmented+frag_keyframe", "-progress", "pipe:2", url.path
-        ]
+        let head = ["-hide_banner", "-nostats", "-loglevel", "info", "-n"] + source
+        // AVFoundation may report a microsecond time base without a nominal frame rate.
+        let video = ["-map", "0:v:0", "-r:v", frameRate, "-fps_mode:v", "cfr",
+                     "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-pix_fmt", "yuv420p",
+                     "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency",
+                     "-b:v", "14M", "-g", "60", "-video_track_timescale", "60000"]
+        let audio = ["-map", "0:a:0", "-af", meter, "-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
+        let flags = ["-movflags", "+hybrid_fragmented+frag_keyframe", "-progress", "pipe:2"]
+        if let microphone {
+            // A time limit is per output. The microphone is opened only once.
+            let screen = head + duration + video + ["-an"] + flags + [url.path]
+            return screen + duration + audio + ["-vn", microphone.path]
+        }
+        return head + duration + video + audio + flags + [url.path]
+    }
+}
+
+struct TakeFiles {
+    let directory: URL?
+    let screen: URL
+    let camera: URL?
+    let microphone: URL?
+
+    init(destination: URL, separate: Bool) {
+        let folder = destination.deletingLastPathComponent().appendingPathComponent(
+            destination.deletingPathExtension().lastPathComponent, isDirectory: true)
+        directory = separate ? folder : nil
+        screen = separate ? folder.appendingPathComponent("screen.mp4") : destination
+        camera = directory?.appendingPathComponent("camera.mp4")
+        microphone = directory?.appendingPathComponent("mic.m4a")
+    }
+
+    // Do not reuse a directory if a name collision occurs, even after an interrupted take.
+    func create() throws {
+        if let directory {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        }
     }
 }
 

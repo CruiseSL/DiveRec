@@ -1,2 +1,3 @@
+"NSCameraUsageDescription" = "用于预览所选摄像头，开启独立录制时将摄像头画面单独保存在本机。";
 "NSMicrophoneUsageDescription" = "录制所选麦克风的声音，视频仅保存在本机。";
 "NSScreenCaptureUsageDescription" = "将所选显示器画面和鼠标指针录制到本机 MP4 文件。";

@@ -18,6 +18,10 @@ swiftc -target arm64-apple-macos14.0 -module-cache-path "$PWD/.work/swift-cache"
   Sources/Inputs.swift Sources/Capture.swift Tests/Checks.swift -o "$folder/checks"
 swiftc -target arm64-apple-macos14.0 -module-cache-path "$PWD/.work/swift-cache" \
   Sources/SystemAudio.swift Tests/AudioChecks.swift -o "$folder/mix"
+swiftc -target arm64-apple-macos14.0 -module-cache-path "$PWD/.work/swift-cache" \
+  Sources/Inputs.swift Sources/Capture.swift Sources/SystemAudio.swift \
+  Sources/CameraWriter.swift Sources/CameraCapture.swift Tests/CameraChecks.swift -o "$folder/camera"
+"$folder/camera" "$folder" "$helper"
 for mode in tone silence stop; do
   "$folder/checks" "$folder" "$helper" "$mode"
   if [[ "$mode" == tone ]]; then
@@ -32,6 +36,9 @@ for mode in tone silence stop; do
   fi
 done
 if command -v ffprobe >/dev/null && command -v ffmpeg >/dev/null; then
+  for media in "$folder"/short/camera.mp4 "$folder"/{three,four,disconnect}/*.{m4a,mp4}; do
+    ffmpeg -nostdin -xerror -v error -i "$media" -f null -
+  done
   # Hash encoded packets, independent of MP4 headers and timestamps.
   stream_hash() {
     ffmpeg -nostdin -v error -i "$1" -map "0:$2:0" -c copy -f hash -hash sha256 -

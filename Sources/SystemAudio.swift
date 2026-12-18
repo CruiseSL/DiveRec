@@ -96,8 +96,15 @@ final class SystemAudio: NSObject, SCStreamOutput, SCStreamDelegate {
 
 struct AudioFiles {
     let movie: URL
+    let separate: Bool
+
+    init(movie: URL, separate: Bool = false) {
+        self.movie = movie
+        self.separate = separate
+    }
     func sibling(_ suffix: String) -> URL {
-        movie.deletingLastPathComponent().appendingPathComponent(movie.deletingPathExtension().lastPathComponent + suffix)
+        let name = separate ? String(suffix.dropFirst()) : movie.deletingPathExtension().lastPathComponent + suffix
+        return movie.deletingLastPathComponent().appendingPathComponent(name)
     }
     var raw: URL { sibling("-playback.m4a") }
     var microphone: URL { sibling("-mic.m4a") }
@@ -126,7 +133,7 @@ struct AudioFiles {
                 "-filter_complex", filter, "-map", "0:v:0", "-map", "[mix]",
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", mixed.path,
                 "-map", "0:a:0", "-c:a", "copy", microphone.path]
-        return [stem, video]
+        return separate ? [stem] : [stem, video]
     }
 
     private func run(_ args: [String], encoder: String, timeout: TimeInterval) async throws {
@@ -161,11 +168,11 @@ struct AudioFiles {
         for command in commands(offset: offset, duration: duration) {
             try await run(command, encoder: encoder, timeout: max(20, duration))
         }
-        for file in [mixed, microphone, system] {
+        for file in (separate ? [system] : [mixed, microphone, system]) {
             let time = try await AVURLAsset(url: file).load(.duration).seconds
             guard time.isFinite, time > 0, abs(time-duration) < 1 else { throw AudioError.mixFailed }
         }
-        _ = try FileManager.default.replaceItemAt(movie, withItemAt: mixed)
+        if !separate { _ = try FileManager.default.replaceItemAt(movie, withItemAt: mixed) }
         try? FileManager.default.removeItem(at: raw)
     }
 }

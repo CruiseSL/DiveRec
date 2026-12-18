@@ -57,13 +57,14 @@ cd ffmpeg-9.1
   --disable-ffplay --disable-ffprobe --disable-debug --enable-static --disable-shared \
   --enable-gpl --enable-version3 --enable-libx264 --pkg-config-flags=--static \
   --enable-avfoundation --enable-pthreads --enable-indev=avfoundation,lavfi \
-  --enable-protocol=file,pipe --enable-demuxer=mov --enable-muxer=mp4,ipod --enable-encoder=libx264,aac \
+  --enable-protocol=file,pipe --enable-demuxer=mov,rawvideo --enable-muxer=mp4,ipod --enable-encoder=libx264,aac \
   --enable-parser=aac,h264 --enable-bsf=aac_adtstoasc --enable-decoder=aac,rawvideo,wrapped_avframe,pcm_f32le,pcm_f32be,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be \
   --enable-filter=asplit,amix,adelay,asetpts,atrim,apad,volume,alimiter,aresample,asetnsamples,astats,ametadata,scale,format,aformat,testsrc2,sine,anullsrc,anull,null,setsar,pad
 make -j"$jobs" ffmpeg
 ./ffmpeg -hide_banner -devices 2>&1 | grep -q avfoundation
 ./ffmpeg -hide_banner -encoders 2>&1 | grep -q libx264
 ./ffmpeg -hide_banner -h demuxer=avfoundation 2>&1 | grep -q audio_device_id
+./ffmpeg -hide_banner -demuxers 2>&1 | grep ' rawvideo ' >/dev/null
 if otool -L ffmpeg | tail -n +2 | grep -Ev '^[[:space:]]*(/System/Library/|/usr/lib/)'; then
   echo "Non-system library found" >&2
   exit 1

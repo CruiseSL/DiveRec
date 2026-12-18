@@ -2,13 +2,15 @@
 
 <p align="center"><strong>在 Mac 上演示 AI 助手，把屏幕、你的讲解和助手的回答一起录下来。</strong></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-arm64.dmg">下载 Apple 芯片版</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">15 秒实测对比</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">所有版本</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-arm64.dmg">下载 1.3.0 · Apple 芯片版</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">15 秒实测对比</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">所有版本</a></p>
 
-DiveRec 会把选中的显示器、鼠标指针和麦克风录成一段本地 MP4。需要录下电脑播放的声音时，勾选系统声音，还能拿到两份独立音频，方便剪辑时单独调整音量。
+DiveRec 默认把屏幕、鼠标指针和讲解录成一个本地 MP4。想在后期自由切换屏幕和人像，可以打开「独立录制摄像头画面」，再按需勾选系统声音。一次录制，分别保存两份视频和最多两份音频。
+
+**版本说明**　下图和摄像头功能对应本目录的 1.4.0 源码。上方的 1.3.0 安装包支持录屏、麦克风和系统声音，使用摄像头请[构建 1.4.0](#从源码构建)。
 
 最初做它是为了录制 ChatGPT Skydive 的演示。DiveRec 用 **CPU 编码**，把 Mac 的硬件视频编码器留给其他应用。录普通教程也能用，无需账号。
 
-<p align="center"><img src="docs/app-zh.png" width="560" alt="DiveRec 中文界面，可选显示器、麦克风、系统声音和界面语言"></p>
+<p align="center"><img src="docs/app-zh.png" width="560" alt="DiveRec 中文界面，已勾选系统声音和独立摄像头，画质为 1080p"></p>
 
 ## 安装
 
@@ -23,6 +25,7 @@ DiveRec 会把选中的显示器、鼠标指针和麦克风录成一段本地 MP
 
 - **选设备**。选好显示器和麦克风，DiveRec 会记住你手动选择的设备。设备拔出后可以重新连接并点刷新，也可以换一个设备。
 - **选声音**。想录到助手的回答，勾选「录制系统声音并保留独立音轨」。每次启动都默认关闭。
+- **选摄像头**。勾选「独立录制摄像头画面」，选摄像头和画质。首次预览或录制时需要允许摄像头权限。点「预览」检查构图，点「完成」关闭。预览时只打开摄像头，不保存画面。摄像头录制每次启动默认关闭。
 - **试录 10 秒**。等菜单栏开始计时，说一句完整的话。用「查看文件」打开录屏，回放检查人声和系统声音。麦克风电平只能提示有没有信号，不能判断说话是否清楚。
 - **开始录制**。倒数 3 秒后开始。点菜单栏计时器即可停止，也可以重新打开窗口点「停止并保存」。文件放在 `~/Movies/DiveRec/`。右上角可以切换简体中文、English 或跟随系统。
 
@@ -30,20 +33,30 @@ DiveRec 会把选中的显示器、鼠标指针和麦克风录成一段本地 MP
 
 ## 会保存哪些文件
 
-| 系统声音 | 文件 |
-| --- | --- |
-| 关闭（默认） | 一个 MP4，包含屏幕、鼠标指针和所选麦克风的声音 |
-| 开启 | 一个混音 MP4、一份麦克风音频 `-mic.m4a` 和一份系统声音 `-system.m4a` |
+| 独立摄像头 | 系统声音 | 保存的素材 |
+| --- | --- | --- |
+| 关 | 关 | 一个 MP4，包含屏幕、鼠标指针和麦克风声音 |
+| 关 | 开 | 一个混音 MP4，另存 `-mic.m4a` 和 `-system.m4a` |
+| 开 | 关 | 同一文件夹里的 `screen.mp4`、`camera.mp4` 和 `mic.m4a` |
+| 开 | 开 | 同一文件夹里的 `screen.mp4`、`camera.mp4`、`mic.m4a` 和 `system.m4a` |
 
-两种模式都需要麦克风。开启系统声音后，**其他应用的播放声、通知和通话也可能被录入**。录制前请隐藏敏感内容，建议戴耳机避免扬声器声音又被麦克风收进去。DiveRec 没有上传或用户行为统计功能。
+**剪辑摄像头素材**　两个 MP4 都是无声视频，打开单个视频听不到人声是正常的。把同一文件夹的素材一起导入剪辑软件，起点放在时间线同一位置。摄像头按录屏时间戳对齐，短暂缺帧会重复上一帧。驱动时间戳不可用时会提示检查同步。摄像头中途断开时，应用会尽量保留已拍片段并继续录屏、录音。检查菜单栏和保存提示。
 
-保存时，DiveRec 在本机对齐音频、混音，直接复制视频，无需重新压缩画面。请为临时视频预留一份额外的磁盘空间。混音失败时会保留带麦克风声音的原始视频，同目录里也可能有 `-playback.m4a`。用两份独立音频剪辑时，请先把 MP4 自带的声音静音，避免叠音。
+**只录屏幕和两路声音**　保存时会在本机对齐、混音，复制视频而无需再次压缩。请为临时视频留出额外空间。用单独音频剪辑时请把混音 MP4 静音。若混音失败，保留原始带麦克风的 MP4。系统声音处理失败时，请检查目录中的 `-playback.m4a` 或 `playback.m4a` 原始文件。
+
+所有录制模式都需要麦克风。开启系统声音后，**其他应用的播放声、通知和通话也可能被录入**。请隐藏敏感内容，建议戴耳机避免回声。DiveRec 没有上传或用户行为统计功能。
+
+## 如何控制发热
+
+摄像头也用 CPU 编码，开启后会增加负载。首次默认 **1080p 高清**，长时间录制可先试 **720p 轻量**。两档都是 30 帧/秒，切换画质只影响摄像头，应用会记住所选档位。设备必须支持对应分辨率和帧率。
+
+窗口和菜单栏会按 macOS 报告的热状态提示升温、偏高或过高。这里没有测量具体温度。录制中不会自动改变画质。看到过热提示时请停止并保存，让电脑降温。
 
 ## 为什么用 CPU 编码
 
 录制 Skydive 演示时，我们遇到了「弱网」提示。在同一台 Mac 上，三次独立测试各取约 164 秒，旧版硬件编码时提示累计约 **39.4 秒**，单独使用 Skydive 时约 **5.0 秒**，旧版 CPU 编码时为 **0 秒**。
 
-每种条件只测了一次，时间和语音输入也有差别，无法据此确定原因。CPU 编码可能增加处理器负载和耗电。上述测试都没单独采集系统声音，开启新选项后会增加负载，还没有与 Skydive 做同样的对照。
+每种条件只测了一次，时间和语音输入也有差别，无法据此确定原因。CPU 编码可能增加处理器负载和耗电。这些测试没有开启摄像头和独立系统声音。四轨录制与 Skydive 同时运行的表现尚未验证。
 
 [测试方法与局限](docs/TESTS.md#中文) · [脱敏采样数据](docs/skydive-samples.csv)
 
@@ -51,19 +64,17 @@ DiveRec 会把选中的显示器、鼠标指针和麦克风录成一段本地 MP
 
 ## 从源码构建
 
-需要 Apple 芯片 Mac、Xcode 或命令行工具和 macOS 14 以上 SDK。首次构建会下载固定版本的依赖并校验哈希，再编译仅支持本地输入输出的 FFmpeg。也可以下载含上游源码的[完整源码包](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-source.tar.gz)，解压后从 `Scripts/build.sh` 开始离线构建。
+需要 Apple 芯片 Mac、Xcode 或命令行工具和 macOS 14 以上 SDK。首次构建会下载固定版本的依赖并校验哈希，再编译仅支持本地输入输出的 FFmpeg。也可以下载含上游源码的 [1.3.0 完整源码包](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-source.tar.gz)，离线构建该版本。要编译摄像头功能，请在包含 `Sources/CameraCapture.swift` 的 1.4.0 源码根目录运行以下命令。
 
 ```sh
-git clone https://github.com/CruiseSL/DiveRec.git
-cd DiveRec
 Scripts/build.sh
 Scripts/check.sh
 open build/DiveRec.app
 ```
 
-自动测试覆盖设备顺序变化、设备断开、模拟画面、测试音、静音、提前停止、音频对齐和混音，不采集真实桌面或麦克风。系统路径里有完整的 FFmpeg 和 ffprobe 时还会做解码检查。签名、打包、公证和对比视频生成见[构建说明](docs/BUILD.md)。
+自动测试覆盖设备变化、两档摄像头画质、时间戳对齐、断开后的文件保留、热状态提示、测试音、静音、提前停止和混音，不采集桌面、摄像头或麦克风。系统路径里有完整的 FFmpeg 和 ffprobe 时还会做解码检查。签名、打包、公证和对比视频生成见[构建说明](docs/BUILD.md)。
 
-视频为 H.264，30 帧/秒，libx264 使用 veryfast 和 zerolatency，目标码率 14 Mbps。宽高为奇数时补齐到偶数。音频为 48 kHz AAC。实机使用 macOS 26.5.2 和内建设备，欢迎反馈其他设备上的结果。
+视频为 H.264，30 帧/秒，libx264 使用 veryfast 和 zerolatency，屏幕目标码率 14 Mbps，摄像头 720p 和 1080p 分别为 3 和 6 Mbps。宽高为奇数时补齐到偶数。音频为 48 kHz AAC。实机使用 macOS 26.5.2 和内建设备，欢迎反馈其他设备上的结果。
 
 ## 许可与反馈
 

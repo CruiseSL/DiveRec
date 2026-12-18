@@ -1,2 +1,3 @@
+"NSCameraUsageDescription" = "Preview the selected camera and save its video separately on this Mac when enabled.";
 "NSMicrophoneUsageDescription" = "Record your chosen microphone to a local video file.";
 "NSScreenCaptureUsageDescription" = "Record the selected display and pointer to a local MP4 file.";

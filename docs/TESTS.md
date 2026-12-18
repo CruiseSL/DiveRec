@@ -20,7 +20,7 @@ The runs took place at different times. The hardware run included two spoken que
 
 One trial per condition cannot establish causality. A banner can appear while the assistant still responds. The CPU setting can increase load and battery use.
 
-## What shipped
+## Earlier releases
 
 The 1.1 GUI also ran alongside Skydive for 180 seconds (287 samples) and a separate 46-second microphone check (74 samples). Neither run showed the banner. Four prompts received correct text responses across the two runs.
 
@@ -36,7 +36,15 @@ In the final installed app, a 10-second test with system audio enabled produced 
 
 The microphone also picked up some speaker sound. Headphones help isolate the tracks. Relaunching the app turned system audio off again. These local tests did not start Skydive. No private test files are included. The Skydive comparison above predates the optional system audio feature.
 
-Synthetic tests covered device changes and reordering, mixing at +250 ms and −125 ms offsets, preserving the original on failure, and checking that encoded video and microphone packets survived mixing unchanged. Physical multi-display, USB and Bluetooth combinations, other OS versions and long recordings remain unverified.
+Synthetic tests covered device changes and reordering, mixing at +250 ms and −125 ms offsets, preserving the original on failure, and checking that encoded video and microphone packets survived mixing unchanged. Those tests covered short recordings with the built-in devices.
+
+## DiveRec 1.4.0 camera tests
+
+On one M3 Pro Mac with macOS 26.5.2, we installed the ad hoc signed app from its disk image. We checked English and Simplified Chinese, switched the camera quality between 720p and 1080p, and confirmed that camera and system audio both start off.
+
+The first 10-second four-track test used the built-in display, microphone and camera. All four files decoded. The 3024 × 1964 screen video had 299 frames, the 1920 × 1080 camera video had 300, and both used libx264 at 30 fps. The 48 kHz AAC files contained the 823 Hz calibration tone. The microphone picked up the speaker about 20 ms after the playback track in this measurement. This does not verify intelligibility or lip sync.
+
+That build reported an incomplete camera file. The camera had continued to drain its buffered frames while the timed screen and microphone recording finished. A regression test reproduced the warning with a 59-frame screen and a 60-frame camera target. The fix ignores new camera samples after a timed take's deadline, allowing it to trim the buffered tail to the actual screen frame count. The regression test now produces 59 camera frames. Other synthetic tests check 54,000 timeline positions with jitter and gaps, partial camera output on interruption, both camera resolutions and all four thermal states.
 
 ## 中文
 
@@ -46,4 +54,12 @@ Synthetic tests covered device changes and reordering, mixing at +250 ms and −
 
 1.1 版图形应用另有 180 秒联测和 46 秒人声补录，均未见提示，四道题均正确回答。1.3.0 打包过程中先做了仅麦克风的试录，画面与声音可解码。随后从最终 DMG 安装，检查中英文界面和开关初始状态，开启系统声音试录 10 秒。混音 MP4 和两份独立 M4A 均通过完整解码检查。视频为 3024 × 1964、libx264、30 帧/秒。两份音频均为 48 kHz AAC，时长约 10.02 秒。系统音轨和混音视频里均能检测到 823 Hz 测试音。麦克风有信号，电平较低，也拾取到部分扬声器声音，本次未验证人声清晰度。重启应用后系统声音恢复关闭。
 
-这两次本地试录没有启动 Skydive，文件未公开。此前的弱网比较未开启系统声音。自动测试覆盖模拟设备变动、系统声音提前 125 毫秒和滞后 250 毫秒两种情况、混音失败保留原文件，以及混音前后视频与麦克风编码数据的一致性。真实外接设备组合、其他系统版本和长时间录制有待验证。
+这两次本地试录没有启动 Skydive，文件未公开。此前的弱网比较未开启系统声音。自动测试覆盖模拟设备变动、系统声音提前 125 毫秒和滞后 250 毫秒两种情况、混音失败保留原文件，以及混音前后视频与麦克风编码数据的一致性。这些均为内建设备的短测。
+
+### 1.4.0 摄像头测试
+
+在一台运行 macOS 26.5.2 的 M3 Pro Mac 上，从磁盘映像安装临时签名版。检查中英文界面、720p 与 1080p 切换，以及重启后摄像头和系统声音均默认关闭。
+
+第一次四轨试录使用内建显示器、麦克风和摄像头。四份文件均通过完整解码。屏幕为 3024 × 1964、299 帧，摄像头为 1920 × 1080、300 帧，均为 libx264、30 帧/秒。两路 48 kHz AAC 都能测到 823 Hz 校准音。麦克风从扬声器收到的短音比系统音轨晚约 20 毫秒。这个结果不能证明讲话清晰或口型完全同步。
+
+这次试录提示摄像头视频可能不完整。原因是定时录制到点后，等待屏幕和麦克风结束时，后续摄像头画面仍会把缓冲区尾帧提前写出。用屏幕 59 帧、摄像头目标 60 帧的回归测试复现。修复后忽略截止时间后的新画面，按屏幕实际帧数写出剩余缓冲画面，测试得到 59 帧。其他模拟测试覆盖 54,000 个时间点的抖动与缺帧、摄像头中断后保留片段、两档画质和四档热状态。

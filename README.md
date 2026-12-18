@@ -2,11 +2,13 @@
 
 <p align="center"><strong>Record your Mac screen and your voice while you demo an AI assistant.</strong></p>
 
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-arm64.dmg">Download for Apple silicon</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">15-second comparison</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">Releases</a></p>
+<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-arm64.dmg">Download 1.3.0 for Apple silicon</a> · <a href="https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-Skydive.mp4">15-second comparison</a> · <a href="https://github.com/CruiseSL/DiveRec/releases">Releases</a></p>
 
-DiveRec records one display, your pointer and a microphone to a local MP4. It uses **CPU encoding** so the Mac's hardware video encoder remains available to other apps. We built it to record ChatGPT Skydive demos. You can also record playback from other apps and keep separate audio files for editing. DiveRec works independently of Skydive and requires no account.
+DiveRec saves one display, your pointer and a microphone to a local MP4. Turn on the camera for a separate angle you can crop or cut to later. Add system audio to get four files in one take. Both video streams use **CPU encoding** to keep the hardware video encoder available to other apps. We built DiveRec for ChatGPT Skydive demos. It works independently and requires no account.
 
-<p align="center"><img src="docs/app-en.png" width="560" alt="DiveRec showing its display, microphone and language controls"></p>
+**Version note** The screenshot and camera workflow below describe the 1.4.0 source in this tree. The linked 1.3.0 download supports screen, microphone and system audio. [Build 1.4.0](#build-and-test) to use the camera.
+
+<p align="center"><img src="docs/app-en.png" width="560" alt="DiveRec with independent 1080p camera recording and system audio selected"></p>
 
 ## Install
 
@@ -21,26 +23,37 @@ You need an Apple silicon Mac with **macOS 14 or later**. The DMG includes FFmpe
 
 - Choose the display and microphone. DiveRec remembers explicit selections. If a device is missing, reconnect it or select another one. Use the refresh button to rescan.
 - To include an assistant’s replies or other playback, check **Record system audio + separate audio files**. It is off at every launch.
+- For a second angle, check **Record camera as a separate video**, choose the camera and quality, then click **Preview** to frame your shot. Allow camera access on first preview or recording. Preview uses just the camera and saves nothing. Click **Done** to close it. Camera recording starts off at every launch.
 - Click **10s test**, wait for the menu bar timer and say a sentence. Play the file back to check your voice. The level meter can detect a quiet signal, but cannot tell whether a voice was intelligible.
 - Click **Start recording**. After the three-second countdown, start your demo. Click the menu bar timer to stop, or reopen the window and click **Stop and save**.
 - Find the file in `~/Movies/DiveRec/`. **Show in Finder** selects the most recent recording. Switch between English, Simplified Chinese and the system language in the top-right menu.
 
 The menu bar shows **Low mic** after about five seconds of low input and **Check input** if video or audio stops updating. These warnings monitor the microphone and video. Check the system audio by playing the file back.
 
-## Which sounds are saved?
+## Which files are saved?
 
-| Setting | Files in `~/Movies/DiveRec/` |
-| --- | --- |
-| Off (default) | One MP4 with the screen, pointer and selected microphone |
-| On | A mixed MP4 plus `-mic.m4a` for your microphone and `-system.m4a` for computer playback |
+| Separate camera | System audio | Files in `~/Movies/DiveRec/` |
+| --- | --- | --- |
+| Off | Off | One MP4 with the screen, pointer and microphone |
+| Off | On | A mixed MP4 plus `-mic.m4a` and `-system.m4a` |
+| On | Off | One folder with `screen.mp4`, `camera.mp4` and `mic.m4a` |
+| On | On | One folder with `screen.mp4`, `camera.mp4`, `mic.m4a` and `system.m4a` |
 
-The microphone is required in both modes. When enabled, system audio can include **all apps**, including notifications and calls. Hide sensitive content and use headphones to keep speaker sound out of the microphone. DiveRec has no upload feature or analytics.
+**Editing a camera take** Both videos are silent. Import the files from the same folder and line up their starts in your editor. DiveRec maps camera timestamps to the screen timeline and repeats frames across short gaps. Check sync if the driver lacks a compatible timestamp and the app warns you. If the camera disconnects, DiveRec tries to keep the partial camera file while the screen and audio continue. Check the menu bar and the message after saving.
 
-During saving, DiveRec aligns and mixes audio locally and copies the video without encoding it again. Allow extra disk space for a temporary second copy of the movie. If mixing fails, keep the original microphone video and look for a `-playback.m4a` file in the same folder. When editing with the two separate files, mute the audio in the MP4 to avoid doubling it.
+**Mixing without a camera** With system audio on, saving aligns and mixes audio locally and copies the video without encoding it again. Allow space for a temporary second copy. Mute the mixed MP4 when editing with separate audio. If mixing fails, keep the original microphone video. If system audio processing fails, look for the original `-playback.m4a` or `playback.m4a` file.
+
+Every recording requires a microphone. When enabled, system audio can include **all apps**, including notifications and calls. Hide sensitive content and use headphones to keep speaker sound out of the microphone. DiveRec has no upload feature or analytics.
+
+## Managing heat
+
+Encoding a second video adds CPU load. The initial camera setting is **1080p HD**. Try **720p Light** for longer recordings. Both run at 30 fps and require a camera that supports the selected mode. DiveRec remembers the choice. The screen resolution stays the same.
+
+The window and menu bar report thermal pressure from macOS. This is a system status, without a temperature in degrees. Quality stays fixed during the take. If you see a critical warning, stop and save to let your Mac cool.
 
 ## Why CPU encoding?
 
-We saw a “Slow connection” warning while making a Skydive demo. In three separate 164-second observations on one Mac, the banner was visible for about **39.4 seconds with hardware recording**, **5.0 seconds without recording**, and **0 seconds with CPU recording**. These tests used earlier builds with system audio off. The optional playback capture adds work and has not been compared with Skydive. CPU encoding can increase CPU load and power consumption. The results do not establish a cause or guarantee a fix.
+We saw a “Slow connection” warning while making a Skydive demo. In three separate 164-second observations on one Mac, the banner was visible for about **39.4 seconds with hardware recording**, **5.0 seconds without recording**, and **0 seconds with CPU recording**. These tests used earlier builds with camera and system audio off. Four-track capture alongside Skydive remains untested. CPU encoding can increase CPU load and power consumption. The results do not establish a cause or guarantee a fix.
 
 [See the method, results and limitations](docs/TESTS.md) · [Download the samples](docs/skydive-samples.csv)
 
@@ -48,19 +61,17 @@ We saw a “Slow connection” warning while making a Skydive demo. In three sep
 
 ## Build and test
 
-Use an Apple silicon Mac with Xcode or the Command Line Tools and a macOS 14+ SDK. The first build downloads and checks pinned source archives, then compiles a local-only FFmpeg helper. The [complete source bundle](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-source.tar.gz) includes those archives for an offline build.
+Use an Apple silicon Mac with Xcode or the Command Line Tools and a macOS 14+ SDK. The first build downloads and checks pinned source archives, then compiles a local-only FFmpeg helper. The [1.3.0 source bundle](https://github.com/CruiseSL/DiveRec/releases/download/v1.3.0/DiveRec-1.3.0-source.tar.gz) includes those archives to build that version offline. For camera support, run the following from a 1.4.0 source tree containing `Sources/CameraCapture.swift`.
 
 ```sh
-git clone https://github.com/CruiseSL/DiveRec.git
-cd DiveRec
 Scripts/build.sh
 Scripts/check.sh
 open build/DiveRec.app
 ```
 
-The tests cover device reordering, missing inputs, synthetic video, tone, silence, early stop, audio alignment and mixing. They do not record your desktop or microphone. A full FFmpeg and ffprobe on PATH enable additional decoding checks.
+Tests cover device changes, both camera resolutions, timestamp alignment, partial files on disconnect, thermal warnings, tones, silence, early stop and mixing. They do not capture your desktop, camera or microphone. A full FFmpeg and ffprobe on PATH enable additional decoding checks.
 
-See [packaging and release verification](docs/BUILD.md) for signing, notarization, source archives and regenerating the comparison. Output is 30 fps H.264 (libx264, veryfast, zerolatency, 14 Mbps target) with 48 kHz AAC. Odd image dimensions are padded to even values. The built-in screen and microphone were tested on macOS 26.5.2. Reports on external hardware are welcome.
+See [packaging and release verification](docs/BUILD.md) for signing, notarization, source archives and regenerating the comparison. Output is 30 fps H.264 (libx264, veryfast, zerolatency, 14 Mbps screen target, 3 or 6 Mbps camera target) with 48 kHz AAC. Odd image dimensions are padded to even values. The built-in screen and microphone were tested on macOS 26.5.2. Reports on external hardware are welcome.
 
 ## License and feedback
 
